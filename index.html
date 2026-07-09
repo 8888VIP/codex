@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>颜汝 Codex 工作台</title>
+  <style>
+    :root {
+      --bg: #f5f6f2;
+      --ink: #17201b;
+      --muted: #66736b;
+      --panel: #ffffff;
+      --line: #dfe6dc;
+      --green: #128158;
+      --green-dark: #0d6547;
+      --gold: #b8842b;
+      --red: #c95345;
+      --blue: #37678f;
+      --shadow: 0 22px 60px rgba(18, 32, 24, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(180deg, rgba(245, 246, 242, 0.9), #f5f6f2 48%),
+        radial-gradient(circle at 18% 10%, rgba(18, 129, 88, 0.13), transparent 30%),
+        radial-gradient(circle at 86% 8%, rgba(184, 132, 43, 0.13), transparent 26%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 26px 0 42px;
+    }
+
+    .nav {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      font-size: 20px;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, #111714, #18865f);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      border-radius: 999px;
+      padding: 9px 13px;
+      color: #324039;
+      font-size: 14px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(340px, .96fr);
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 28px;
+    }
+
+    .hero-copy {
+      padding: 20px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      min-height: 28px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--green-dark);
+      background: #e4f2ea;
+      border: 1px solid #cce4d5;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      font-size: clamp(38px, 7vw, 82px);
+      line-height: .96;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.8;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 800;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .button.primary {
+      color: #fff;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .hero-panel {
+      min-height: 420px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-rows: 44px 1fr;
+    }
+
+    .browser-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 13px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .dot:nth-child(2) {
+      background: var(--gold);
+    }
+
+    .dot:nth-child(3) {
+      background: var(--green);
+    }
+
+    .url {
+      min-width: 0;
+      flex: 1;
+      margin-left: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hero-image {
+      position: relative;
+      min-height: 0;
+      background: #edf2ed;
+      overflow: hidden;
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top left;
+      display: block;
+    }
+
+    .hero-photos {
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(18,129,88,.16), transparent 32%),
+        linear-gradient(135deg, #f7faf6, #eef4ed);
+    }
+
+    .hero-photo-card,
+    .field-photo {
+      position: relative;
+      margin: 0;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(18, 32, 24, .12);
+      border-radius: 8px;
+      background: #dfe6dc;
+    }
+
+    .hero-photo-card {
+      min-height: 0;
+      box-shadow: 0 14px 34px rgba(18, 32, 24, .14);
+    }
+
+    .hero-photo-card.large {
+      grid-row: span 2;
+    }
+
+    .hero-photo-card img,
+    .field-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hero-photo-card span,
+    .field-photo span {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      max-width: calc(100% - 24px);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: #fff;
+      background: rgba(18, 32, 24, .72);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.25;
+    }
+
+    .field-section {
+      margin: 8px 0 36px;
+    }
+
+    .field-gallery {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr .82fr;
+      gap: 12px;
+    }
+
+    .field-photo {
+      min-height: 270px;
+      box-shadow: 0 12px 34px rgba(18, 32, 24, .08);
+    }
+
+    .field-photo.wide {
+      min-height: 330px;
+    }
+
+    .field-photo img {
+      object-position: center;
+      transition: transform .5s ease;
+    }
+
+    .field-photo:hover img {
+      transform: scale(1.025);
+    }
+
+    .field-photo.broadcast img {
+      object-position: center 18%;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 34px 0 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 40px);
+      line-height: 1.1;
+    }
+
+    .section-head p {
+      margin: 0;
+      max-width: 480px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      display: grid;
+      grid-template-rows: 218px 1fr;
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 12px 34px rgba(18, 32, 24, 0.07);
+    }
+
+    .thumb {
+      position: relative;
+      background: #e9efe9;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      z-index: 0;
+    }
+
+    .thumb.has-icon img {
+      opacity: .16;
+      filter: saturate(.82) contrast(.92);
+    }
+
+    .thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(18, 129, 88, .18), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.72));
+      pointer-events: none;
+    }
+
+    .icon-scene {
+      position: relative;
+      z-index: 2;
+      width: min(74%, 260px);
+      aspect-ratio: 1.18;
+      display: grid;
+      place-items: center;
+      color: var(--green-dark);
+    }
+
+    .icon-scene::before,
+    .icon-scene::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgba(18,129,88,.16);
+      border-radius: 999px;
+      animation: iconOrbit 8s linear infinite;
+    }
+
+    .icon-scene::before {
+      width: 100%;
+      height: 58%;
+      transform: rotate(-12deg);
+    }
+
+    .icon-scene::after {
+      width: 74%;
+      height: 74%;
+      animation-direction: reverse;
+      animation-duration: 11s;
+    }
+
+    .icon-orb {
+      width: 108px;
+      height: 108px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.96), rgba(232,244,237,.82));
+      border: 1px solid rgba(18,129,88,.18);
+      box-shadow: 0 22px 46px rgba(18, 32, 24, .12), inset 0 0 0 1px rgba(255,255,255,.7);
+    }
+
+    .icon-orb svg {
+      width: 54px;
+      height: 54px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-label {
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      min-width: 124px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 7px 12px;
+      color: #1c513d;
+      background: rgba(255,255,255,.86);
+      border: 1px solid rgba(18,129,88,.16);
+      box-shadow: 0 10px 24px rgba(18, 32, 24, .08);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .thumb.calabash .icon-scene,
+    .thumb.skillbox .icon-scene,
+    .thumb.getnote .icon-scene {
+      color: var(--green-dark);
+    }
+
+    .thumb.skillbox img {
+      object-position: center 22%;
+    }
+
+    .thumb.calabash img {
+      object-position: center;
+    }
+
+    .thumb.getnote img {
+      object-position: center;
+    }
+
+    .thumb.calabash::before {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(184,132,43,.18), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,248,232,.74));
+    }
+
+    .thumb.calabash .icon-orb {
+      color: #8a5a17;
+      border-color: rgba(184,132,43,.22);
+      background: linear-gradient(145deg, #fffaf0, #f4ead4);
+    }
+
+    .thumb.skillbox::before {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(55,103,143,.18), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.2), rgba(236,245,250,.74));
+    }
+
+    .thumb.skillbox .icon-orb {
+      color: #28577a;
+      border-color: rgba(55,103,143,.22);
+      background: linear-gradient(145deg, #f8fcff, #e7f1f6);
+    }
+
+    .thumb.getnote::before {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(201,83,69,.16), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,240,238,.7));
+    }
+
+    .thumb.getnote .icon-orb {
+      color: #9a3a31;
+      border-color: rgba(201,83,69,.22);
+      background: linear-gradient(145deg, #fffafa, #f7e9e6);
+    }
+
+    .thumb.douyin-feishu::before {
+      background:
+        radial-gradient(circle at 35% 42%, rgba(45,243,194,.24), transparent 32%),
+        radial-gradient(circle at 72% 62%, rgba(255,77,141,.18), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.16), rgba(232,250,246,.74));
+    }
+
+    .thumb.douyin-feishu .icon-orb {
+      color: #0b6d67;
+      border-color: rgba(45,243,194,.26);
+      background: linear-gradient(145deg, #f7fffd, #dff8f3);
+    }
+
+    .thumb.xhs-feishu::before {
+      background:
+        radial-gradient(circle at 34% 35%, rgba(255, 60, 88, .2), transparent 32%),
+        radial-gradient(circle at 74% 66%, rgba(255, 203, 76, .2), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,244,247,.78));
+    }
+
+    .thumb.xhs-feishu .icon-orb {
+      color: #b22d45;
+      border-color: rgba(255,60,88,.24);
+      background: linear-gradient(145deg, #fffafa, #ffe3e8);
+    }
+
+    .thumb.opc-agent::before {
+      background:
+        radial-gradient(circle at 42% 38%, rgba(118, 76, 255, .18), transparent 32%),
+        radial-gradient(circle at 72% 68%, rgba(33, 205, 226, .2), transparent 30%),
+        linear-gradient(180deg, rgba(255,255,255,.18), rgba(239,245,255,.76));
+    }
+
+    .thumb.opc-agent .icon-orb {
+      color: #3347a8;
+      border-color: rgba(82,106,255,.24);
+      background: linear-gradient(145deg, #fbfcff, #e8edff);
+    }
+
+    .thumb.retail-pdp::before {
+      background:
+        radial-gradient(circle at 28% 34%, rgba(255, 118, 69, .2), transparent 34%),
+        radial-gradient(circle at 76% 68%, rgba(33, 156, 118, .18), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,249,242,.78));
+    }
+
+    .thumb.retail-pdp .icon-orb {
+      color: #b64921;
+      border-color: rgba(255,118,69,.24);
+      background: linear-gradient(145deg, #fffdf8, #ffe7d8);
+    }
+
+    .thumb.hermes-cli::before {
+      background:
+        radial-gradient(circle at 26% 30%, rgba(24, 32, 54, .18), transparent 32%),
+        radial-gradient(circle at 76% 72%, rgba(82, 122, 255, .16), transparent 34%),
+        linear-gradient(180deg, rgba(255,255,255,.18), rgba(240,244,255,.78));
+    }
+
+    .thumb.hermes-cli .icon-orb {
+      color: #23336f;
+      border-color: rgba(82,122,255,.24);
+      background: linear-gradient(145deg, #fbfcff, #e4eaff);
+    }
+
+    .thumb.zhiyan {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 90%, rgba(255, 77, 18, 0.52), transparent 34%),
+        radial-gradient(circle at 26% 18%, rgba(232, 98, 44, 0.32), transparent 32%),
+        radial-gradient(circle at 82% 78%, rgba(255, 190, 125, 0.38), transparent 34%),
+        linear-gradient(135deg, #fffaf5, #f5ebe2);
+    }
+
+    .zhiyan-preview {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 330px);
+      min-height: 150px;
+      border: 1px solid rgba(232, 98, 44, 0.18);
+      border-radius: 8px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 18px 44px rgba(232, 98, 44, 0.18), 0 0 80px rgba(255, 104, 20, 0.18);
+      display: grid;
+      align-content: center;
+      gap: 8px;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .zhiyan-preview::after {
+      content: "";
+      position: absolute;
+      left: -12%;
+      right: -12%;
+      bottom: -24px;
+      height: 72px;
+      background:
+        radial-gradient(circle at 18% 70%, rgba(255,255,255,.9) 0 4px, transparent 5px),
+        radial-gradient(circle at 42% 60%, rgba(255,211,107,.9) 0 6px, transparent 7px),
+        radial-gradient(circle at 70% 68%, rgba(255,138,31,.92) 0 5px, transparent 6px),
+        linear-gradient(180deg, transparent, rgba(255,77,18,.44));
+      clip-path: polygon(0 82%, 10% 46%, 18% 75%, 28% 30%, 39% 76%, 50% 38%, 60% 80%, 73% 24%, 84% 68%, 100% 36%, 100% 100%, 0 100%);
+      filter: blur(.2px);
+      animation: zhiyanThumbFlame 2.2s ease-in-out infinite alternate;
+    }
+
+    .zhiyan-preview span {
+      width: fit-content;
+      border-radius: 999px;
+      background: #e8622c;
+      color: #fff;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .zhiyan-preview strong {
+      color: #17120f;
+      font-size: 42px;
+      line-height: .95;
+      letter-spacing: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .zhiyan-preview small {
+      color: #7a5543;
+      font-weight: 700;
+      line-height: 1.5;
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes zhiyanThumbFlame {
+      from { transform: translateY(4px) scaleX(.98); opacity: .62; }
+      to { transform: translateY(-4px) scaleX(1.05); opacity: .92; }
+    }
+
+    @keyframes iconOrbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tag {
+      width: fit-content;
+      border: 1px solid #cfe4d6;
+      border-radius: 999px;
+      background: #e8f4ed;
+      color: var(--green-dark);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.72;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      color: #314039;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .list li::before {
+      content: "•";
+      color: var(--green);
+      font-weight: 900;
+      margin-right: 8px;
+    }
+
+    .card .button {
+      margin-top: auto;
+      width: 100%;
+    }
+
+    .wins-section {
+      margin-top: 34px;
+    }
+
+    .wins-band {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.94), rgba(248,252,248,.86)),
+        radial-gradient(circle at 12% 0%, rgba(18,129,88,.14), transparent 30%),
+        radial-gradient(circle at 88% 10%, rgba(184,132,43,.14), transparent 28%);
+      box-shadow: 0 14px 42px rgba(18, 32, 24, .08);
+      overflow: hidden;
+    }
+
+    .wins-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, .92fr);
+      gap: 18px;
+      padding: 24px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wins-top h2 {
+      margin: 0;
+      font-size: clamp(26px, 4.2vw, 44px);
+      line-height: 1.08;
+    }
+
+    .wins-top p {
+      margin: 12px 0 0;
+      max-width: 680px;
+      color: var(--muted);
+      line-height: 1.72;
+    }
+
+    .wins-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .win-metric {
+      min-height: 118px;
+      border: 1px solid rgba(18, 129, 88, .16);
+      border-radius: 8px;
+      background: rgba(255,255,255,.82);
+      padding: 16px;
+    }
+
+    .win-metric strong {
+      display: block;
+      font-size: 34px;
+      line-height: 1;
+      margin-bottom: 8px;
+      color: var(--green-dark);
+    }
+
+    .win-metric span {
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .wins-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 18px 24px 24px;
+    }
+
+    .win-card {
+      min-height: 210px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.86);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .win-card b {
+      font-size: 18px;
+      line-height: 1.24;
+    }
+
+    .win-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .win-card a {
+      margin-top: auto;
+      width: fit-content;
+      color: var(--green-dark);
+      font-weight: 900;
+      border-bottom: 1px solid rgba(13,101,71,.35);
+    }
+
+    .status {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.76);
+      padding: 16px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    footer {
+      margin-top: 32px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .grid,
+      .wins-top,
+      .status {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-panel {
+        min-height: 340px;
+      }
+
+      .field-gallery {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .field-photo.wide {
+        grid-column: 1 / -1;
+      }
+
+      .wins-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(100% - 24px, 1180px);
+        padding-top: 16px;
+      }
+
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        justify-content: flex-start;
+      }
+
+      .hero-copy {
+        padding-top: 8px;
+      }
+
+      .lead {
+        font-size: 16px;
+      }
+
+      .wins-top,
+      .wins-grid {
+        padding: 18px;
+      }
+
+      .wins-metrics,
+      .wins-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        grid-template-rows: 190px 1fr;
+        min-height: auto;
+      }
+
+      .hero-photos,
+      .field-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-photos {
+        height: auto;
+        grid-template-rows: repeat(3, 190px);
+      }
+
+      .hero-photo-card.large {
+        grid-row: auto;
+      }
+
+      .field-photo,
+      .field-photo.wide {
+        min-height: 230px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="./">
+        <span class="mark">YR</span>
+        <span>颜汝 Codex 工作台</span>
+      </a>
+      <div class="nav-links">
+        <a href="./skill-stand/">能力看台</a>
+        <a href="./calabash-automation/">七个葫芦娃自动化</a>
+        <a href="./getnote-brain/">得到大脑</a>
+        <a href="./skillbox/">Skills 网站</a>
+        <a href="./douyin-feishu/">抖音飞书</a>
+        <a href="./xhs-feishu/">小红书飞书</a>
+        <a href="./opc-lead-agent/">OPC 获客</a>
+        <a href="./zhiyan-tech/">智焰官网</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <section class="hero-copy">
+        <span class="eyebrow">Codex / Skills / 自动化中控</span>
+        <h1>把颜汝的 AI 能力放到一个公开页面</h1>
+        <p class="lead">这里不是作品陈列柜，而是一个可进入、可检索、可调用的 AI 工作台：能力看台负责找能力，葫芦娃自动化负责跑流程，得到大脑负责存素材，skills 网站负责沉淀方法，抖音和小红书飞书负责对标复盘，Hermes 入口负责发布闭环。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="./skill-stand/">打开能力看台</a>
+          <a class="button" href="./calabash-automation/">进入自动化中控</a>
+        </div>
+      </section>
+      <a class="hero-panel" href="./skill-stand/" aria-label="打开能力看台">
+        <div class="browser-bar">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="url">yanruwill-dot.github.io/codex/skill-stand/</span>
+        </div>
+        <div class="hero-image">
+          <div class="hero-photos" aria-label="AI 课堂与活动现场照片">
+            <figure class="hero-photo-card large">
+              <img src="assets/home/event-collage.jpg" alt="AI 课堂活动现场拼图">
+              <span>真实课堂与顾问交流</span>
+            </figure>
+            <figure class="hero-photo-card">
+              <img src="assets/home/workshop-room.jpg" alt="AI 课程现场讲解">
+              <span>线下实战课</span>
+            </figure>
+            <figure class="hero-photo-card">
+              <img src="assets/home/yanru-automation-scene.jpg" alt="颜汝自动化场景海报">
+              <span>颜汝自动化场景</span>
+            </figure>
+          </div>
+        </div>
+      </a>
+    </header>
+
+    <section class="field-section">
+      <div class="section-head">
+        <h2>真实课堂现场</h2>
+        <p>这些不是装饰图，是颜汝做 AI 课程、老板交流、行业分享和现场共创的真实场景，让入口页一眼看到人、内容和业务落地。</p>
+      </div>
+      <div class="field-gallery" aria-label="真实课堂和活动照片">
+        <figure class="field-photo wide">
+          <img src="assets/home/workshop-room.jpg" alt="线下 AI 课程现场">
+          <span>AI 课程现场 · 老板与团队一起听课</span>
+        </figure>
+        <figure class="field-photo">
+          <img src="assets/home/seminar-review.jpg" alt="AI 权力版图课程讲解">
+          <span>行业趋势拆解 · AI 权力版图</span>
+        </figure>
+        <figure class="field-photo broadcast">
+          <img src="assets/home/gold-rush-broadcast.jpg" alt="长沙战国计划 AI 文章课现场">
+          <span>大场面 · AI 文章课现场</span>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>十个入口</h2>
+        <p>把最常用的十块放在一个 GitHub Pages 页面里，后面继续挂课程、文章包、Hermes 多平台和 RPA 报告。</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <a class="thumb has-icon" href="./skill-stand/" aria-label="打开能力看台">
+            <img src="assets/home/skill-stand-preview.png" alt="颜汝能力看台页面预览">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M16 46V18M16 18h16c8 0 14 6 14 14s-6 14-14 14H16"/><path d="M28 32h24M42 22l10 10-10 10"/></svg>
+              </div>
+              <span class="icon-label">能力入口</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">能力入口</span>
+            <h3>颜汝能力看台</h3>
+            <p>按场景整理 Seedance Prompt Skill、公众号、Image2、小红书、视频发布、知识库和 Codex 自我进化能力。</p>
+            <ul class="list">
+              <li>左侧分类，中间能力卡，右侧调用提示</li>
+              <li>支持搜索、筛选、复制调用提示</li>
+              <li>适合当作日常 AI 工作入口</li>
+            </ul>
+            <a class="button primary" href="./skill-stand/">打开看台</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon calabash" href="./calabash-automation/" aria-label="打开七个葫芦娃自动化">
+            <img src="assets/home/calabash-preview.png" alt="七个葫芦娃自动化预览">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M20 18h24v12H20z"/><path d="M12 42h16v12H12zM36 42h16v12H36z"/><path d="M32 30v7M20 37h24"/></svg>
+              </div>
+              <span class="icon-label">自动化中控</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">自动化中控</span>
+            <h3>七个葫芦娃自动化</h3>
+            <p>七个智能体协同：品牌、选题、写作、图片、发布、复盘、调度，把内容工厂拆成可推进的看板任务。</p>
+            <ul class="list">
+              <li>保留原互动看板和智能体详情</li>
+              <li>包含行业热点 HTML 工厂入口</li>
+              <li>适合演示 AI 内容工厂的作战方式</li>
+            </ul>
+            <a class="button primary" href="./calabash-automation/">进入中控台</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon skillbox" href="./skillbox/" aria-label="打开颜汝的 AI 技能库">
+            <img src="assets/home/skillbox-preview.png" alt="颜汝 Skills 网站预览">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M18 16h28a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H18a6 6 0 0 1-6-6V22a6 6 0 0 1 6-6z"/><path d="M22 28h20M22 38h12"/><path d="M46 31l4 4-4 4M18 31l-4 4 4 4"/></svg>
+              </div>
+              <span class="icon-label">Skills 网站</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">Skills 网站</span>
+            <h3>颜汝的 AI 技能库</h3>
+            <p>一个可检索、可组合、可调用的 AI skills 与 MCP 能力网站，承接长期方法、技能和工具资产。</p>
+            <ul class="list">
+              <li>保留原 `skillbox/` 页面</li>
+              <li>适合沉淀方法论和能力说明</li>
+              <li>与能力看台互补，一个是目录，一个是工作台</li>
+            </ul>
+            <a class="button primary" href="./skillbox/">打开 Skills</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon getnote" href="./getnote-brain/" aria-label="打开 Get笔记得到大脑">
+            <img src="assets/home/getnote-preview.svg" alt="Get笔记得到大脑预览">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M18 12h22l8 8v32H18z"/><path d="M40 12v10h10"/><path d="M24 30h18M24 39h18M24 48h10"/></svg>
+              </div>
+              <span class="icon-label">知识入口</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">知识入口</span>
+            <h3>Get笔记 · 得到大脑</h3>
+            <p>把链接、图片、想法、课程资料和对标素材先沉淀，再通过搜索、标签和知识库进入写作、课程、自动化和发布流程。</p>
+            <ul class="list">
+              <li>负责保存、搜索、管理个人笔记和知识库</li>
+              <li>强调 API 状态、异步轮询和 note_id 边界</li>
+              <li>让素材从收藏变成可复用资产</li>
+            </ul>
+            <a class="button primary" href="./getnote-brain/">打开得到大脑</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon douyin-feishu" href="./douyin-feishu/" aria-label="打开抖音抓取飞书复盘系统">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M16 18h20a10 10 0 0 1 0 20H24v10"/><path d="M24 38h12"/><path d="M43 20h9M43 30h9M43 40h9"/><path d="M12 52h40"/></svg>
+              </div>
+              <span class="icon-label">抖音飞书</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">对标复盘</span>
+            <h3>抖音抓取 → 飞书</h3>
+            <p>把抖音对标账号、爆款视频、互动指标、标题钩子、口播结构和可复刻脚本，沉淀到飞书复盘表。</p>
+            <ul class="list">
+              <li>线上展示最近真实抓取样本和拆解字段</li>
+              <li>本地运行后可抓取、导出 CSV、写入飞书</li>
+              <li>适合短视频、零售、本地获客和带货复盘</li>
+            </ul>
+            <a class="button primary" href="./douyin-feishu/">打开系统</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon xhs-feishu" href="./xhs-feishu/" aria-label="打开小红书抓取飞书复盘系统">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M16 18h32v28H16z"/><path d="M24 28h16M24 36h10"/><path d="M20 52h24"/><path d="M46 18l6 6-6 6"/><path d="M18 14l-6 6 6 6"/></svg>
+              </div>
+              <span class="icon-label">小红书飞书</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">种草复盘</span>
+            <h3>小红书抓取 → 飞书</h3>
+            <p>把小红书关键词、笔记、评论、收藏、封面钩子和种草结构，沉淀到飞书复盘看板，和抖音抓取并排使用。</p>
+            <ul class="list">
+              <li>本地 MediaCrawler 抓取小红书公开信息</li>
+              <li>拆封面、标题、正文结构和评论高频词</li>
+              <li>适合做种草选题、封面复盘和内容矩阵</li>
+            </ul>
+            <a class="button primary" href="./xhs-feishu/">打开系统</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon opc-agent" href="./opc-lead-agent/" aria-label="打开 OPC 获客智能体">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M14 19h36v26H14z"/><path d="M22 27h18M22 35h12"/><path d="M46 15v12h6M46 49V37h6"/><path d="M10 32H4M60 32h-6"/><path d="M26 51h12"/></svg>
+              </div>
+              <span class="icon-label">OPC 获客</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">获客智能体</span>
+            <h3>OPC 获客智能体</h3>
+            <p>从一个 IP 主题生成朋友圈、公众号、小红书、抖音、视频号、直播话术和风控清洗结果，默认直连本机 Codex API。</p>
+            <ul class="list">
+              <li>优先自动连接本机 Codex API，未启动时给出明确提示</li>
+              <li>支持知识库上传、视频分析、全平台内容批量生成</li>
+              <li>适合个人 IP、课程获客和私域转化内容生产</li>
+            </ul>
+            <a class="button primary" href="./opc-lead-agent/">打开智能体</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb zhiyan" href="./zhiyan-tech/" aria-label="打开智焰科技官网">
+            <div class="zhiyan-preview">
+              <span>智焰科技</span>
+              <strong>ZHIYAN</strong>
+              <small>AI 超级员工 · 企业增长引擎</small>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">公司官网</span>
+            <h3>智焰科技官网</h3>
+            <p>橙白版官网已经接入 GitHub Pages，并升级成橘色火焰蔓延的视觉：火线、火星雨、热浪、山脊剪影和燃光卡片。</p>
+            <ul class="list">
+              <li>适合对外展示智焰科技的 AI 服务定位</li>
+              <li>保留橙白干净视觉，动效更轻，不抢信息</li>
+              <li>可作为官网长期入口继续迭代</li>
+            </ul>
+            <a class="button primary" href="./zhiyan-tech/">打开官网</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon retail-pdp" href="./retail-pdp-copy-system/" aria-label="打开零售详情页文案生成系统">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M14 18h36v34H14z"/><path d="M22 26h20M22 34h16M22 42h10"/><path d="M46 16l4 4-4 4"/><path d="M18 12h20"/></svg>
+              </div>
+              <span class="icon-label">零售 PDP</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">零售详情页</span>
+            <h3>零售 PDP 文案系统</h3>
+            <p>面向电商、直播、小红书和货架电商的商品详情页文案工作台，从商品信息、图片识别、卖点拆解到爆款评分和详情页预览。</p>
+            <ul class="list">
+              <li>支持快速加载多零售品类样例</li>
+              <li>生成卖点、人群、完整文案、爆款评分和转化建议</li>
+              <li>附带 `/site`、`/detail`、`/xhs` 预览入口</li>
+            </ul>
+            <a class="button primary" href="./retail-pdp-copy-system/">打开系统</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="thumb has-icon hermes-cli" href="./hermes-multipublish-cli/" aria-label="打开 Hermes 蚁小二 CLI 多平台发布">
+            <div class="icon-scene" aria-hidden="true">
+              <div class="icon-orb">
+                <svg viewBox="0 0 64 64"><path d="M14 18h36v28H14z"/><path d="M20 28l8 6-8 6"/><path d="M32 40h12"/><path d="M18 52h28"/></svg>
+              </div>
+              <span class="icon-label">Hermes CLI</span>
+            </div>
+          </a>
+          <div class="card-body">
+            <span class="tag">多平台发布</span>
+            <h3>蚁小二 CLI Hermes 多平台</h3>
+            <p>把公众号、小红书、抖音、视频号等内容交给 Hermes / 蚁小二 CLI，按平台分别记录成功、跳过和阻断。</p>
+            <ul class="list">
+              <li>API 优先，Playwright 兜底</li>
+              <li>先查账号状态，再发布内容</li>
+              <li>保存 publish_status 和平台回执</li>
+            </ul>
+            <a class="button primary" href="./hermes-multipublish-cli/">打开 Hermes</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="wins-section" aria-label="公开战绩">
+      <div class="section-head">
+        <h2>公开战绩</h2>
+        <p>不是写在文档里的计划，而是已经沉淀到页面、台账、发布链路和公开链接里的结果。</p>
+      </div>
+      <div class="wins-band">
+        <div class="wins-top">
+          <div>
+            <span class="eyebrow">Proof / 截至 2026-07-09</span>
+            <h2>从内容生产到多平台发布，已经跑出一批可复用资产</h2>
+            <p>数据来自本地发布台账、GitHub Pages 仓库和自动化复盘记录：能打开的页面、能查到的公开链接、能复用的工作流，才算进这张战绩表。</p>
+          </div>
+          <div class="wins-metrics">
+            <div class="win-metric"><strong>224</strong><span>发布与内容台账记录，覆盖公众号、小红书、蚁小二和本地发布包。</span></div>
+            <div class="win-metric"><strong>40</strong><span>已发表或有公开页的记录，包含后台状态与公开链接核验。</span></div>
+            <div class="win-metric"><strong>38</strong><span>已归档公开链接，便于复盘标题、正文、图片和分发路径。</span></div>
+            <div class="win-metric"><strong>11</strong><span>当前 codex 仓库中的可打开子页面，统一挂在这个总控台。</span></div>
+          </div>
+        </div>
+        <div class="wins-grid">
+          <article class="win-card">
+            <span class="tag">GitHub Pages</span>
+            <b>零售 PDP 文案系统上线</b>
+            <p>商品详情页文案系统已做成长期可打开样机，并进入发布台账。</p>
+            <a href="./retail-pdp-copy-system/">打开样机</a>
+          </article>
+          <article class="win-card">
+            <span class="tag">Hermes / 蚁小二</span>
+            <b>多平台链路已跑通</b>
+            <p>公众号、小红书、百家号等平台按账号状态记录成功、跳过和阻断原因。</p>
+            <a href="./hermes-multipublish-cli/">看发布入口</a>
+          </article>
+          <article class="win-card">
+            <span class="tag">中台沉淀</span>
+            <b>能力入口集中到一个总控台</b>
+            <p>Skills、得到大脑、OPC、抖音飞书和小红书飞书都从这里进入。</p>
+            <a href="./skill-stand/">看能力看台</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="status" aria-label="当前发布状态">
+      <div class="metric"><strong>10</strong><span>已挂载页面入口</span></div>
+      <div class="metric"><strong>12</strong><span>能力看台收录能力</span></div>
+      <div class="metric"><strong>7</strong><span>葫芦娃自动化角色</span></div>
+      <div class="metric"><strong>1</strong><span>统一 GitHub Pages 地址</span></div>
+    </section>
+
+    <footer>
+      <strong>长期判断：</strong>这个页面的价值不在于多一个链接，而是把颜汝的内容生产、自动化执行和 skills 沉淀放到同一个公开入口，后续每个新工具都能继续挂到这里。
+    </footer>
+  </div>
+</body>
+</html>
